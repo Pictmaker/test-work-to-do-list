@@ -1,0 +1,256 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f2f3f5">
+<meta name="description" content="Список задач: время, статусы, поиск, история действий и архив выполненных">
+<title>Мои задачи</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='9' fill='%232bbf63'/><path d='M9 16.5l5 5 9-10' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Навигация и прогресс">
+    <div class="brand">
+      <span class="brand__mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></svg>
+      </span>
+      <span class="brand__text">
+        <b>Список задач</b>
+        <small>Личный план</small>
+      </span>
+      <button class="icon-btn sidebar__close" id="drawerClose" type="button" aria-label="Закрыть меню">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+
+    <div class="nav-group">
+      <p class="nav__label">Задачи</p>
+      <nav class="nav" id="sidebarNav" aria-label="Фильтры задач">
+        <button class="nav__item is-active" type="button" data-filter="all">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+          <span>Все задачи</span><b data-count="all">0</b>
+        </button>
+        <button class="nav__item" type="button" data-filter="todo">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/></svg>
+          <span>Очередь</span><b data-count="todo">0</b>
+        </button>
+        <button class="nav__item" type="button" data-filter="progress">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M10 8.5v7l6-3.5z" fill="currentColor" stroke="none"/></svg>
+          <span>В работе</span><b data-count="progress">0</b>
+        </button>
+        <button class="nav__item" type="button" data-filter="done">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.5l2.6 2.6L16 9.5"/></svg>
+          <span>Готово</span><b data-count="done">0</b>
+        </button>
+      </nav>
+    </div>
+
+    <div class="nav-group">
+      <p class="nav__label">Журнал</p>
+      <nav class="nav" id="journalNav" aria-label="История и архив">
+        <button class="nav__item" type="button" data-mode="history">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+          <span>История</span><b data-count="events">0</b>
+        </button>
+        <button class="nav__item" type="button" data-mode="archive">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM3 5h18v3H3zM10 12h4"/></svg>
+          <span>Архив</span><b data-count="archive">0</b>
+        </button>
+      </nav>
+    </div>
+
+    <div class="agenda">
+      <p class="agenda__title">Далее</p>
+      <ul class="agenda__list" id="agendaList"></ul>
+      <p class="agenda__empty" id="agendaEmpty">Все задачи выполнены</p>
+    </div>
+
+    <div class="progress">
+      <div class="progress__top">
+        <span>Прогресс</span>
+        <b id="progressPct">0%</b>
+      </div>
+      <div class="progress__track" role="progressbar" aria-label="Выполнено задач" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressTrack">
+        <span id="progressBar"></span>
+      </div>
+      <p class="progress__text" id="progressText">Пока нет задач</p>
+    </div>
+
+    <div class="sidebar__foot">
+      <button class="link-btn" id="clearDoneSide" type="button">Очистить выполненные</button>
+      <p class="sidebar__note">Задачи сохраняются в этом браузере</p>
+    </div>
+  </aside>
+
+  <div class="scrim" id="scrim" hidden></div>
+
+  <main class="main">
+    <header class="top">
+      <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="sidebar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h11"/></svg>
+      </button>
+
+      <div class="top__title">
+        <h1 id="pageTitle">Мои задачи</h1>
+        <p id="pageSubtitle"></p>
+      </div>
+
+      <label class="search" id="searchBox">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+        <input id="search" type="search" placeholder="Поиск задач" aria-label="Поиск задач" autocomplete="off">
+      </label>
+
+      <button class="icon-btn" id="moreBtn" type="button" aria-label="Действия со списком" aria-expanded="false" aria-controls="moreMenu">
+        <svg viewBox="0 0 24 24" aria-hidden="true" class="dots"><circle cx="6" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="18" cy="12" r="1.9"/></svg>
+      </button>
+
+      <div class="menu" id="moreMenu" hidden>
+        <button class="menu__item" type="button" id="miClearDone">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
+          Удалить выполненные
+        </button>
+        <button class="menu__item" type="button" id="miHistory">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+          Открыть историю
+        </button>
+        <button class="menu__item" type="button" id="miReset">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg>
+          Сбросить список
+        </button>
+      </div>
+    </header>
+
+    <div class="tabs" role="tablist" id="tabs" aria-label="Фильтр задач">
+      <button class="tabs__btn is-active" role="tab" type="button" data-filter="all" aria-selected="true">Все</button>
+      <button class="tabs__btn" role="tab" type="button" data-filter="todo" aria-selected="false" tabindex="-1">Очередь</button>
+      <button class="tabs__btn" role="tab" type="button" data-filter="progress" aria-selected="false" tabindex="-1">В работе</button>
+      <button class="tabs__btn" role="tab" type="button" data-filter="done" aria-selected="false" tabindex="-1">Готово</button>
+    </div>
+
+    <div class="listbar" id="tasksBar">
+      <span class="listbar__count" id="listCaption">0 задач</span>
+      <div class="listbar__tools">
+        <button class="flag-filter" id="flagFilter" type="button" aria-pressed="false" title="Показать только важные задачи">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 20V4M6 4.5h11l-1.6 3.8L17 12H6"/></svg>
+          <span>Важные</span><b>0</b>
+        </button>
+        <label class="sort" title="Сортировка списка">
+          <span class="sr-only">Сортировка</span>
+          <select id="sort">
+            <option value="manual">по добавлению</option>
+            <option value="time">по времени</option>
+            <option value="title">по алфавиту</option>
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <div class="listbar" id="journalBar" hidden>
+      <span class="listbar__count" id="journalCaption"></span>
+      <button class="link-btn" id="clearHistory" type="button">Очистить историю</button>
+    </div>
+
+    <div class="main__scroll" id="scrollArea">
+      <ul class="tasks" id="taskList"></ul>
+
+      <div class="empty" id="emptyState" hidden>
+        <span class="empty__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
+        </span>
+        <p class="empty__title" id="emptyTitle">Список пуст</p>
+        <p class="empty__hint" id="emptyHint">Добавьте первую задачу в поле ниже</p>
+      </div>
+
+      <div class="timeline" id="historyList" hidden></div>
+      <div class="archive" id="archiveList" hidden></div>
+    </div>
+
+    <form class="composer" id="composer" autocomplete="off">
+      <span class="composer__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+      </span>
+
+      <input class="composer__input" id="taskInput" name="title" type="text" maxlength="140"
+             placeholder="Добавить задачу..." aria-label="Название новой задачи" enterkeyhint="done">
+
+      <label class="composer__time" title="Время задачи">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+        <input id="taskTime" type="time" aria-label="Время задачи" value="">
+      </label>
+
+      <button class="composer__submit" type="submit" aria-label="Добавить задачу">
+        <span class="composer__submit-text">Добавить</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+      </button>
+    </form>
+  </main>
+</div>
+
+<template id="taskTemplate">
+  <li class="task">
+    <button class="task__check" type="button">
+      <svg class="check__mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9"/></svg>
+      <span class="check__dot"></span>
+    </button>
+    <div class="task__content">
+      <p class="task__title"></p>
+      <p class="task__meta">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+        <span class="task__time"></span>
+        <span class="task__status">В работе</span>
+      </p>
+    </div>
+    <div class="task__tools">
+      <button class="action action--edit" type="button" data-action="edit" aria-label="Редактировать" title="Редактировать">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4l10-10-4-4L4 16v4zM13.5 6.5l4 4"/></svg>
+      </button>
+      <button class="action action--progress" type="button" data-action="progress" aria-label="Перевести в работу" title="Перевести в работу">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5v11l9-5.5z"/></svg>
+      </button>
+      <button class="action action--flag" type="button" data-action="flag" aria-label="Пометить важной" title="Пометить важной">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 20V4M6 4.5h11l-1.6 3.8L17 12H6"/></svg>
+      </button>
+      <button class="action action--delete" type="button" data-action="delete" aria-label="Удалить задачу" title="Удалить задачу">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
+      </button>
+    </div>
+  </li>
+</template>
+
+<template id="editorTemplate">
+  <li class="task task--editing">
+    <form class="editor">
+      <input class="editor__title" type="text" maxlength="140" aria-label="Название задачи">
+      <div class="editor__row">
+        <label class="editor__time">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+          <input type="time" aria-label="Время">
+        </label>
+        <button class="chip" type="button" data-editor="flag">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 20V4M6 4.5h11l-1.6 3.8L17 12H6"/></svg>
+          Важная
+        </button>
+        <span class="editor__spacer"></span>
+        <button class="btn btn--ghost" type="button" data-editor="cancel">Отмена</button>
+        <button class="btn btn--primary" type="submit">Сохранить</button>
+      </div>
+    </form>
+  </li>
+</template>
+
+<dialog class="dialog" id="confirmDialog" aria-labelledby="dialogTitle">
+  <h2 class="dialog__title" id="dialogTitle">Подтвердите действие</h2>
+  <p class="dialog__text" id="dialogText"></p>
+  <div class="dialog__actions">
+    <button class="btn btn--ghost" type="button" id="dialogCancel">Отмена</button>
+    <button class="btn btn--danger" type="button" id="dialogOk">Удалить</button>
+  </div>
+</dialog>
+
+<p class="sr-only" role="status" aria-live="polite" id="live"></p>
+
+<script src="assets/app.js"></script>
+</body>
+</html>
